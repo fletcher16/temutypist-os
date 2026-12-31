@@ -31,7 +31,7 @@ jobs:
             -v "${{ steps.locate.outputs.dir }}":/project \
             -w /project \
             archlinux:latest \
-            bash -c 'pacman -Syu --noconfirm --needed archlinux-keyring && pacman -S --noconfirm --needed archiso && ./build.sh'
+            bash -c 'pacman -Syu --noconfirm --needed archlinux-keyring && pacman -S --noconfirm --needed archiso && bash build.sh'
 
       - name: Upload the finished ISO
         uses: actions/upload-artifact@v4
