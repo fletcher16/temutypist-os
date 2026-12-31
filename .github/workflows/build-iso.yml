@@ -1,0 +1,42 @@
+name: Build Temu Typist OS ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Free up disk space (the ISO build needs ~10 GB)
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Locate the project folder (the one containing build.sh)
+        id: locate
+        run: |
+          dir="$(dirname "$(find "$GITHUB_WORKSPACE" -maxdepth 3 -name build.sh -print -quit)")"
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Project dir: $dir"
+
+      - name: Build the ISO inside an Arch Linux container
+        run: |
+          sudo docker run --privileged --rm \
+            -v "${{ steps.locate.outputs.dir }}":/project \
+            -w /project \
+            archlinux:latest \
+            bash -c 'pacman -Syu --noconfirm --needed archlinux-keyring && pacman -S --noconfirm --needed archiso && ./build.sh'
+
+      - name: Upload the finished ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: temutypist-os-iso
+          path: ${{ steps.locate.outputs.dir }}/out/*.iso
+          if-no-files-found: error
+          compression-level: 0
