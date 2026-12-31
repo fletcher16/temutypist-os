@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Temu Typist Music
+Comment=Loops the music in /usr/share/temutypist-music for the whole session
+Exec=/usr/local/bin/temutypist-music
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

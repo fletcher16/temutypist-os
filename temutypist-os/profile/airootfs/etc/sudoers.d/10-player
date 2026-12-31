@@ -1,0 +1,2 @@
+# The live "player" user may use sudo without a password.
+player ALL=(ALL:ALL) NOPASSWD: ALL

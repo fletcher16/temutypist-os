@@ -1,0 +1,8 @@
+// Temu Typist OS: let the live "player" user control NetworkManager
+// (connect to Wi-Fi from the tray applet) without an admin password prompt.
+polkit.addRule(function(action, subject) {
+    if (subject.user === "player" &&
+        action.id.indexOf("org.freedesktop.NetworkManager.") === 0) {
+        return polkit.Result.YES;
+    }
+});

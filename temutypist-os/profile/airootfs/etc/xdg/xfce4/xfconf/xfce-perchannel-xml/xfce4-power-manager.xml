@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Temu Typist OS: never blank the screen or suspend while the game is up. -->
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="dpms-enabled" type="bool" value="false"/>
+    <property name="blank-on-ac" type="int" value="0"/>
+    <property name="blank-on-battery" type="int" value="0"/>
+    <property name="dpms-on-ac-sleep" type="int" value="0"/>
+    <property name="dpms-on-ac-off" type="int" value="0"/>
+    <property name="dpms-on-battery-sleep" type="int" value="0"/>
+    <property name="dpms-on-battery-off" type="int" value="0"/>
+    <property name="sleep-inactive-ac-type" type="string" value="nothing"/>
+    <property name="sleep-inactive-ac-timeout" type="int" value="0"/>
+    <property name="sleep-inactive-battery-type" type="string" value="nothing"/>
+    <property name="sleep-inactive-battery-timeout" type="int" value="0"/>
+    <property name="lock-screen-suspend-hibernate" type="bool" value="false"/>
+    <property name="lid-action-on-ac" type="string" value="nothing"/>
+    <property name="lid-action-on-battery" type="string" value="nothing"/>
+  </property>
+</channel>

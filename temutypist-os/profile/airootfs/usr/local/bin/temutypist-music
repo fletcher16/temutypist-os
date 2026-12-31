@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Temu Typist OS - plays every audio file in /usr/share/temutypist-music on
+# endless loop for the whole session. Autostarted by Xfce via
+# /etc/xdg/autostart/temutypist-music.desktop.
+#
+# To change the music: drop your own mp3/ogg/opus/flac/wav/m4a files into
+# /usr/share/temutypist-music (in the ISO profile) and delete the placeholder.
+set -u
+
+MUSIC_DIR="${TEMUTYPIST_MUSIC_DIR:-/usr/share/temutypist-music}"
+LOG="${TMPDIR:-/tmp}/temutypist-music.log"
+PLAYLIST="${TMPDIR:-/tmp}/temutypist-playlist.m3u"
+
+# Let the session come up, then make sure the PipeWire stack is running.
+sleep 2
+systemctl --user start pipewire.service pipewire-pulse.service wireplumber.service >/dev/null 2>&1 || true
+
+# Unmute and set a comfortable volume on the default output (best effort;
+# silently does nothing on machines without a sound card).
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if command -v wpctl >/dev/null 2>&1 && wpctl get-volume @DEFAULT_AUDIO_SINK@ >/dev/null 2>&1; then
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 >/dev/null 2>&1 || true
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.7 >/dev/null 2>&1 || true
+        break
+    fi
+    sleep 1
+done
+
+# Build a playlist from the supported audio files in the music folder.
+mapfile -t tracks < <(
+    find "$MUSIC_DIR" -maxdepth 1 -type f \
+        \( -iname '*.mp3' -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.flac' \
+           -o -iname '*.wav' -o -iname '*.m4a' -o -iname '*.aac' -o -iname '*.webm' \) \
+        2>/dev/null | sort
+)
+
+if [ "${#tracks[@]}" -eq 0 ]; then
+    echo "$(date -Is) no audio files found in $MUSIC_DIR - nothing to play" >>"$LOG"
+    exit 0
+fi
+
+printf '%s\n' "${tracks[@]}" >"$PLAYLIST"
+echo "$(date -Is) playing ${#tracks[@]} track(s) on loop from $MUSIC_DIR" >>"$LOG"
+
+exec mpv --no-config \
+         --no-video \
+         --really-quiet \
+         --no-terminal \
+         --loop-playlist=inf \
+         --audio-fallback-to-null=yes \
+         --playlist="$PLAYLIST" >>"$LOG" 2>&1

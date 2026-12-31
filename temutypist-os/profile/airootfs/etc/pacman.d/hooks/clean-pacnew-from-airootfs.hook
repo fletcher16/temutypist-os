@@ -1,0 +1,16 @@
+# remove from airootfs!
+# The airootfs overlay ships its own /etc/{passwd,shadow,group,gshadow}
+# (creating the "player" user). pacman treats those as backup files and
+# drops the package versions next to ours as .pacnew during the build -
+# this hook deletes those leftovers so the live system stays tidy.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Removing .pacnew leftovers created by the airootfs overlay...
+When = PostTransaction
+Depends = findutils
+Exec = /bin/sh -c "find /etc -maxdepth 2 -name '*.pacnew' -delete"

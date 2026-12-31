@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Temu Typist Browser
+Comment=Opens temutypist.com in Firefox when the desktop session starts
+Exec=/usr/local/bin/temutypist-browser
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

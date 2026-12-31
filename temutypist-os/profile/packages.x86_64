@@ -1,0 +1,76 @@
+# Packages baked into Temu Typist OS (one per line, '#' comments allowed).
+
+# --- core system / archiso (mkinitcpio + mkinitcpio-archiso are mandatory) ---
+base
+linux
+linux-firmware
+intel-ucode
+amd-ucode
+mkinitcpio
+mkinitcpio-archiso
+syslinux
+tzdata
+dbus
+
+# --- basic CLI tools ---
+sudo
+nano
+less
+usbutils
+pciutils
+
+# --- networking (wired DHCP + wifi through the tray applet) ---
+networkmanager
+network-manager-applet
+wpa_supplicant
+
+# --- X11 + desktop environment ---
+xorg-server
+xorg-xauth
+xorg-xset
+xorg-xrandr
+xf86-input-libinput
+mesa
+lightdm
+lightdm-gtk-greeter
+polkit
+polkit-gnome
+# Xfce 4.20 core (same set as the 'xfce4' group)
+exo
+garcon
+thunar
+thunar-volman
+tumbler
+xfce4-appfinder
+xfce4-panel
+xfce4-power-manager
+xfce4-session
+xfce4-settings
+xfce4-terminal
+xfconf
+xfdesktop
+xfwm4
+xfce4-notifyd
+xfce4-pulseaudio-plugin
+
+# --- fonts ---
+fontconfig
+ttf-dejavu
+ttf-liberation
+
+# --- browser ---
+firefox
+
+# --- audio stack + music player ---
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+libpulse
+alsa-utils
+mpv
+pavucontrol
+
+# --- small desktop helpers ---
+xdg-utils
+xdg-user-dirs

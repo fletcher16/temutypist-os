@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Temu Typist OS - opens the game in Firefox when the desktop session starts.
+# Autostarted by Xfce via /etc/xdg/autostart/temutypist-browser.desktop.
+set -u
+
+URL="${TEMUTYPIST_URL:-https://temutypist.com}"
+LOG="${TMPDIR:-/tmp}/temutypist-browser.log"
+
+# Let the panel, window manager and tray settle for a moment.
+sleep 2
+
+# Keep the screen awake while the game is open (best effort, X11 only).
+xset s off 2>/dev/null || true
+xset -dpms 2>/dev/null || true
+
+# Give NetworkManager a chance to come online (max ~45 s), then open the
+# browser anyway - Firefox will show its own offline page if there is no
+# connection yet, and reloading after connecting Wi-Fi works fine.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    if nm-online -q -t 2 >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+
+exec firefox --new-window "$URL" >>"$LOG" 2>&1
