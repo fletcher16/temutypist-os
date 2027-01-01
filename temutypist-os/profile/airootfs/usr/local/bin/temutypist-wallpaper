@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Temu Typist OS - sets the desktop wallpaper on every connected monitor and
+# keeps it there: if anything changes it (Desktop Settings, another app),
+# the wallpaper is restored within ~2 seconds.
+#
+# Started automatically by Xfce via
+# /etc/xdg/autostart/temutypist-wallpaper.desktop.
+
+set -u
+
+WALLPAPER="${TEMUTYPIST_WALLPAPER:-/usr/share/backgrounds/temutypist/dragonfire.png}"
+IMAGE_STYLE=5   # 5 = zoomed (fill the whole screen)
+CHANNEL="xfce4-desktop"
+LOG="${TMPDIR:-/tmp}/temutypist-wallpaper.log"
+
+# xfdesktop 4.20 names backdrop properties after the monitor connector,
+# e.g. /backdrop/screen0/monitorHDMI-A-1/workspace0/last-image
+# (same sanitising rule as xfdesktop's own property-name helper).
+prop_id() {
+    printf '%s' "$1" | tr -d '[:space:]' | tr -c 'A-Za-z0-9_-' '_'
+}
+
+monitors() {
+    xrandr --query 2>/dev/null | awk '/ connected/{print $1}'
+}
+
+apply_wallpaper() {
+    local conn id base
+    while read -r conn; do
+        [ -n "$conn" ] || continue
+        id="$(prop_id "$conn")"
+        base="/backdrop/screen0/monitor${id}/workspace0"
+        xfconf-query -c "$CHANNEL" -p "$base/last-image" -n -t string -s "$WALLPAPER" 2>/dev/null
+        xfconf-query -c "$CHANNEL" -p "$base/image-style" -n -t int -s "$IMAGE_STYLE" 2>/dev/null
+    done < <(monitors)
+}
+
+# Give the X server a moment, then set the wallpaper for the first time.
+sleep 2
+apply_wallpaper
+xfdesktop --reload >/dev/null 2>&1 || true
+
+# Watchdog: re-assert the wallpaper if anything changes it.
+while true; do
+    while read -r conn; do
+        [ -n "$conn" ] || continue
+        id="$(prop_id "$conn")"
+        base="/backdrop/screen0/monitor${id}/workspace0"
+        cur="$(xfconf-query -c "$CHANNEL" -p "$base/last-image" 2>/dev/null || true)"
+        sty="$(xfconf-query -c "$CHANNEL" -p "$base/image-style" 2>/dev/null || true)"
+        if [ "$cur" != "$WALLPAPER" ] || [ "$sty" != "$IMAGE_STYLE" ]; then
+            echo "$(date -Is) wallpaper was changed on $conn - restoring" >>"$LOG"
+            xfconf-query -c "$CHANNEL" -p "$base/last-image" -n -t string -s "$WALLPAPER" 2>/dev/null
+            xfconf-query -c "$CHANNEL" -p "$base/image-style" -n -t int -s "$IMAGE_STYLE" 2>/dev/null
+            xfdesktop --reload >/dev/null 2>&1 || true
+        fi
+    done < <(monitors)
+    sleep 2
+done

@@ -77,7 +77,8 @@ ISO, START, and when asked choose “Write in DD image mode”.)*
    menu, enter the firmware settings (usually **F2**/**Del**) → Security →
    disable Secure Boot → save & exit.
 4. The boot menu appears ~5 s, then it boots by itself:
-   desktop → your music starts looping → Firefox opens temutypist.com.
+   desktop → the Temu Typist wallpaper appears (locked in place) → your music
+   starts looping → Firefox opens temutypist.com.
 5. No internet? Click the network icon in the top-right panel, pick your
    Wi-Fi, type the Wi-Fi password, then press the reload button in Firefox.
 6. To shut down: Start menu (top-left) → Log Out / Shut Down, or just hold
@@ -87,6 +88,13 @@ ISO, START, and when asked choose “Write in DD image mode”.)*
 
 ## Changing things later (optional)
 
+- **Swap the wallpaper:** on GitHub open
+  `profile/airootfs/usr/share/backgrounds/temutypist/` → open
+  `dragonfire.png` → trash-can icon (delete) → commit. Then **Add file →
+  Upload files** in the same folder → drag your new picture in → make sure it
+  is named **dragonfire.png** (PNG or JPEG content both fine) → commit. The
+  wallpaper stays forced on every boot; if someone changes it on the
+  desktop, it flips back within ~2 seconds.
 - **Add / swap the song:** on GitHub open
   `profile/airootfs/usr/share/temutypist-music/` → **Add file → Upload files**
   → drag your mp3 in → commit. Delete `00-PLACEHOLDER-replace-me.wav` the same

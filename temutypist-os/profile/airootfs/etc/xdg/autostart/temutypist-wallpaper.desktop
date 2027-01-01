@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Temu Typist Wallpaper
+Comment=Sets the Temu Typist OS desktop wallpaper and keeps it locked in place
+Exec=/usr/local/bin/temutypist-wallpaper
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

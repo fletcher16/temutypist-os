@@ -22,6 +22,7 @@ file_permissions=(
   ["/etc/sudoers.d/10-player"]="0:0:440"
   ["/usr/local/bin/temutypist-browser"]="0:0:755"
   ["/usr/local/bin/temutypist-music"]="0:0:755"
+  ["/usr/local/bin/temutypist-wallpaper"]="0:0:755"
   # /home/player is created/chowned/chmodded by mkarchiso automatically
   # (it processes every UID 1000-59999 user found in airootfs/etc/passwd).
 )
