@@ -29,6 +29,9 @@ xorg-server
 xorg-xauth
 xorg-xset
 xorg-xrandr
+xorg-xprop
+xdotool
+wmctrl
 xf86-input-libinput
 mesa
 lightdm
@@ -51,7 +54,9 @@ xfconf
 xfdesktop
 xfwm4
 xfce4-notifyd
-xfce4-pulseaudio-plugin
+# (no volume controls: xfce4-pulseaudio-plugin and pavucontrol are left out
+#  on purpose - the music always plays at the fixed 70 % volume set by
+#  temutypist-music)
 
 # --- fonts ---
 fontconfig
@@ -69,7 +74,6 @@ wireplumber
 libpulse
 alsa-utils
 mpv
-pavucontrol
 
 # --- small desktop helpers ---
 xdg-utils

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Temu Typist Browser
-Comment=Opens temutypist.com in Firefox when the desktop session starts
+Comment=Shows temutypist.com in a small always-on-top corner window that cannot be closed
 Exec=/usr/local/bin/temutypist-browser
 Terminal=false
 NoDisplay=true

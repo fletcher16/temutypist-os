@@ -1,26 +1,139 @@
 #!/usr/bin/env bash
-# Temu Typist OS - opens the game in Firefox when the desktop session starts.
+# Temu Typist OS - shows temutypist.com in a small permanent "widget" window:
+#   * a quarter of the screen (half the width x half the height)
+#   * pinned to the bottom-right corner, always on top, on every workspace
+#   * no title bar and no close button
+#   * if it gets closed anyway (Alt+F4, Ctrl+W, Quit, the task list, ...)
+#     it re-opens within a couple of seconds
+#
+# The window belongs to its own Firefox profile, so it is independent from
+# any normal Firefox window the player may open from the menu.
 # Autostarted by Xfce via /etc/xdg/autostart/temutypist-browser.desktop.
 set -u
 
 URL="${TEMUTYPIST_URL:-https://temutypist.com}"
 LOG="${TMPDIR:-/tmp}/temutypist-browser.log"
+STATE="${TMPDIR:-/tmp}/temutypist-widget.wid"
+PROFILE="${TEMUTYPIST_WIDGET_PROFILE:-$HOME/.config/temutypist-widget-profile}"
+CLASS="TemutypistWidget"   # WM_CLASS of the widget window (--class=...)
+CORNER="bottom-right"      # bottom-right | top-right | bottom-left | top-left
 
-# Let the panel, window manager and tray settle for a moment.
+# --- screen geometry ---------------------------------------------------------
+
+# Free screen area, i.e. not covered by the Xfce panel: WA_X WA_Y WA_W WA_H
+read_workarea() {
+    local line
+    line="$(xprop -root _NET_WORKAREA 2>/dev/null | sed 's/.*= *//' | tr -d ' ')"
+    WA_X=0; WA_Y=0; WA_W=0; WA_H=0
+    IFS=',' read -r WA_X WA_Y WA_W WA_H _ <<<"$line" || true
+    case "${WA_W:-}" in ''|*[!0-9]*) WA_W=0 ;; esac
+    case "${WA_H:-}" in ''|*[!0-9]*) WA_H=0 ;; esac
+    if [ "$WA_W" -le 0 ] || [ "$WA_H" -le 0 ]; then
+        read -r WA_W WA_H < <(xdotool getdisplaygeometry 2>/dev/null || echo "1920 1080")
+        WA_X=0; WA_Y=0
+    fi
+}
+
+# Half the width and half the height = a quarter of the screen; corner choice.
+calc_geometry() {
+    read_workarea
+    WIDGET_W=$(( WA_W / 2 ))
+    WIDGET_H=$(( WA_H / 2 ))
+    case "$CORNER" in
+        top-right)    WIDGET_X=$(( WA_X + WA_W - WIDGET_W )); WIDGET_Y=$WA_Y ;;
+        bottom-left)  WIDGET_X=$WA_X;                         WIDGET_Y=$(( WA_Y + WA_H - WIDGET_H )) ;;
+        top-left)     WIDGET_X=$WA_X;                         WIDGET_Y=$WA_Y ;;
+        *)            WIDGET_X=$(( WA_X + WA_W - WIDGET_W )); WIDGET_Y=$(( WA_Y + WA_H - WIDGET_H )) ;;
+    esac
+}
+
+# --- window helpers ----------------------------------------------------------
+
+widget_windows_visible() {
+    xdotool search --onlyvisible --class "$CLASS" 2>/dev/null | sort -n
+}
+
+widget_windows_all() {
+    xdotool search --class "$CLASS" 2>/dev/null | sort -n
+}
+
+# No title bar / close button, pinned to the corner, above everything,
+# visible on all workspaces.
+configure_window() {
+    local wid="$1"
+    # Motif hints: flags=2 (decorations), decorations=0 -> no frame at all
+    xprop -id "$wid" -f _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS "2, 0, 0, 0, 0" 2>/dev/null || true
+    wmctrl -i -r "$wid" -b add,above,sticky 2>/dev/null || true
+    xdotool windowsize "$wid" "$WIDGET_W" "$WIDGET_H" 2>/dev/null || true
+    xdotool windowmove "$wid" "$WIDGET_X" "$WIDGET_Y" 2>/dev/null || true
+}
+
+window_is_placed() {
+    local wid="$1" out
+    out="$(xdotool getwindowgeometry --shell "$wid" 2>/dev/null)" || return 1
+    [ -n "$out" ] || return 1
+    eval "$out"
+    [ "$X" = "$WIDGET_X" ] && [ "$Y" = "$WIDGET_Y" ] || return 1
+    [ "$WIDTH" = "$WIDGET_W" ] && [ "$HEIGHT" = "$WIDGET_H" ] || return 1
+    xprop -id "$wid" _NET_WM_STATE 2>/dev/null | grep -q '_NET_WM_STATE_ABOVE' || return 1
+    return 0
+}
+
+# Start Firefox with the widget window, wait for it to appear, pin it down.
+launch_and_wait() {
+    local i wid
+    calc_geometry
+    firefox --class="$CLASS" --profile "$PROFILE" --new-window "$URL" >>"$LOG" 2>&1 &
+    for i in $(seq 1 120); do          # wait up to ~30 s for the window
+        wid="$(widget_windows_visible | head -1)"
+        if [ -n "$wid" ]; then
+            echo "$wid" >"$STATE"
+            configure_window "$wid"
+            return 0
+        fi
+        sleep 0.25
+    done
+    echo "$(date -Is) WARNING: the widget window did not appear within 30 s" >>"$LOG"
+    return 1
+}
+
+# --- main --------------------------------------------------------------------
+
+# Let the session settle; keep the screen awake (best effort, X11 only).
 sleep 2
-
-# Keep the screen awake while the game is open (best effort, X11 only).
 xset s off 2>/dev/null || true
 xset -dpms 2>/dev/null || true
 
-# Give NetworkManager a chance to come online (max ~45 s), then open the
-# browser anyway - Firefox will show its own offline page if there is no
-# connection yet, and reloading after connecting Wi-Fi works fine.
-for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
-    if nm-online -q -t 2 >/dev/null 2>&1; then
-        break
-    fi
+mkdir -p "$PROFILE"
+
+# Give NetworkManager a chance to come online (max ~45 s), then show the
+# window anyway - Firefox shows its own offline page and reloading works
+# after connecting Wi-Fi.
+for _ in $(seq 1 15); do
+    nm-online -q -t 2 >/dev/null 2>&1 && break
     sleep 1
 done
 
-exec firefox --new-window "$URL" >>"$LOG" 2>&1
+launch_and_wait
+
+# Watchdog: keep the window in the corner; bring it back if it was hidden,
+# moved, resized or closed.
+while true; do
+    calc_geometry
+    wid="$(widget_windows_visible | head -1)"
+    if [ -n "$wid" ]; then
+        echo "$wid" >"$STATE"
+        window_is_placed "$wid" || configure_window "$wid"
+    elif [ -s "$STATE" ] && widget_windows_all | grep -qx "$(cat "$STATE")"; then
+        # The window exists but is not visible (minimized) -> restore it.
+        wid="$(cat "$STATE")"
+        xdotool windowmap "$wid" 2>/dev/null || true
+        wmctrl -i -r "$wid" -b remove,hidden 2>/dev/null || true
+        wmctrl -i -a "$wid" 2>/dev/null || true
+        configure_window "$wid"
+    else
+        echo "$(date -Is) widget window is gone - opening it again" >>"$LOG"
+        launch_and_wait
+    fi
+    sleep 2
+done

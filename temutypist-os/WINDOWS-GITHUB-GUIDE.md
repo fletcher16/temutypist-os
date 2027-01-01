@@ -78,9 +78,11 @@ ISO, START, and when asked choose “Write in DD image mode”.)*
    disable Secure Boot → save & exit.
 4. The boot menu appears ~5 s, then it boots by itself:
    desktop → the Temu Typist wallpaper appears (locked in place) → your music
-   starts looping → Firefox opens temutypist.com.
+   starts looping → a small temutypist.com window appears in the bottom-right
+   corner (a quarter of the screen, always on top, can't be closed).
 5. No internet? Click the network icon in the top-right panel, pick your
-   Wi-Fi, type the Wi-Fi password, then press the reload button in Firefox.
+   Wi-Fi, type the Wi-Fi password, then click the reload button (or press F5
+   inside the small window).
 6. To shut down: Start menu (top-left) → Log Out / Shut Down, or just hold
    the power button. Nothing is saved — every boot starts fresh.
 
